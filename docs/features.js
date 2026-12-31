@@ -1,3 +1,4 @@
+import {mountSimulation} from './simulation.js';
 // Local, deterministic tools for the interactive prototypes. No external services.
 export function mountFeatures(c,api){
  const section=document.createElement('section');section.className='panel';section.style.marginBottom='18px';
@@ -11,8 +12,7 @@ export function mountFeatures(c,api){
   const preview=()=>report('Savings allocation: ₹'+calc().toLocaleString());section.addEventListener('input',preview);preview();
   $('#apply').onclick=()=>{if(!calc())return;api.add({name:'Salary allocation',amount:calc(),type:'Savings',bucket:'Goals'});report('Savings allocation recorded.')};
  }else if(c.id==='shadow'){
-  section.innerHTML='<h2>Resilience simulator</h2><p>Run a synthetic scenario. No network or system resources are stressed.</p><div class="toolbar"><select id="fault" aria-label="Fault type"><option>Latency</option><option>Memory pressure</option><option>CPU load</option><option>Database error</option></select><button id="run">Run simulation</button></div><output class="notice"></output>';
-  $('#run').onclick=()=>{const fault=$('#fault').value;const score={'Latency':82,'Memory pressure':68,'CPU load':74,'Database error':61}[fault];const status=score>=70?'Passed':'Failed';api.add({name:fault+' simulation',fault,duration:10,status});report('Synthetic resilience score: '+score+'/100 · '+status)};
+  mountSimulation(section,api,report);
  }else if(c.id==='deep'){
   section.innerHTML='<h2>Image review desk</h2><p>Preview a local image and record a manual review. Signals are illustrative, not forensic results.</p><div class="toolbar"><input id="file" type="file" accept="image/*" aria-label="Choose local image"><button id="review">Create review case</button></div><img id="preview" alt="Local review preview" hidden style="max-width:240px;max-height:180px;margin-top:12px"><output class="notice"></output>';
   let url='',name='';$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);name=f.name;$('#preview').src=url;$('#preview').hidden=false;report('Image stays on this device.')};
